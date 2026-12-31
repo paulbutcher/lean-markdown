@@ -22,7 +22,7 @@ name = "TestData"
 globs = ["CheckExample", "HtmlVerbatim", "SpecGuards", "NoEmbeddedHtml", "GfmNoEmbeddedHtml", "AstFuelLaws", "GfmAstFuelLaws",
   "RenderSafeWellFormedness", "GfmRenderSafeWellFormedness", "UriSchemeLaws",
   "SanitizeIdempotence", "GfmSanitizeIdempotence",
-  "ZipperLaws", "ParserLaws", "HtmlWellFormedness",
+  "ZipperLaws", "ParserLaws", "RawHtmlLaws", "RawHtmlExamples", "HtmlWellFormedness",
   "CheckExampleGfm", "GfmGuards", "GfmRegressionGuards", "GfmNonEmissionProperties",
   "GfmHtmlWellFormedness", "SanitizeSafety", "GfmSanitizeSafety", "SanitizeExamples",
   "CheckExampleMath", "MathGuards", "MathInteractionGuards", "MathDivergenceGuards",

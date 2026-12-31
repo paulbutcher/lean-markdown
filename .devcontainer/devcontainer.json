@@ -16,6 +16,8 @@
     "PGHOST": "host.docker.internal"
   },
 
+	"postCreateCommand": "scripts/build_md4c.sh",
+
 	"customizations": {
 		"vscode": {
 			"extensions": ["leanprover.lean4", "anthropic.claude-code"]
