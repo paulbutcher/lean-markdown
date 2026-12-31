@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.10.2] - 2026-12-31
 
 * Fix inline `<?>` being parsed as a processing instruction
 
