@@ -367,33 +367,36 @@ def matchCloseTag (chars : List Char) : Option (List Char) :=
 
 -- chars is positioned right after '<'; result is (full raw text incl. delimiters, rest)
 def matchInlineHtml (chars : List Char) : Option (String × List Char) :=
-  let lower := toLowerStr (String.ofList chars)
-  if lower.toList.take 3 == "!--".toList then
-    match findNeedle "-->".toList chars with
-    | some (content, after) => some ("<" ++ String.ofList content ++ "-->", after)
+  match chars with
+  -- The opener's `?` cannot also begin the closer, so `<?>` is not a processing instruction.
+  | '?' :: body =>
+    match findNeedle "?>".toList body with
+    | some (content, after) => some ("<?" ++ String.ofList content ++ "?>", after)
     | none => none
-  else if chars.head? == some '?' then
-    match findNeedle "?>".toList chars with
-    | some (content, after) => some ("<" ++ String.ofList content ++ "?>", after)
-    | none => none
-  else if lower.toList.take 8 == "![cdata[".toList then
-    match findNeedle "]]>".toList chars with
-    | some (content, after) => some ("<" ++ String.ofList content ++ "]]>", after)
-    | none => none
-  else if chars.head? == some '!' && ((chars.drop 1).head?.map Char.isUpper).getD false then
-    match findNeedle ">".toList chars with
-    | some (content, after) => some ("<" ++ String.ofList content ++ ">", after)
-    | none => none
-  else
-    match chars with
-    | '/' :: cs =>
-      match matchCloseTag cs with
-      | some after => some ("</" ++ String.ofList (cs.take (cs.length - after.length)), after)
+  | _ =>
+    let lower := toLowerStr (String.ofList chars)
+    if lower.toList.take 3 == "!--".toList then
+      match findNeedle "-->".toList chars with
+      | some (content, after) => some ("<" ++ String.ofList content ++ "-->", after)
       | none => none
-    | cs =>
-      match matchOpenTag cs with
-      | some after => some ("<" ++ String.ofList (cs.take (cs.length - after.length)), after)
+    else if lower.toList.take 8 == "![cdata[".toList then
+      match findNeedle "]]>".toList chars with
+      | some (content, after) => some ("<" ++ String.ofList content ++ "]]>", after)
       | none => none
+    else if chars.head? == some '!' && ((chars.drop 1).head?.map Char.isUpper).getD false then
+      match findNeedle ">".toList chars with
+      | some (content, after) => some ("<" ++ String.ofList content ++ ">", after)
+      | none => none
+    else
+      match chars with
+      | '/' :: cs =>
+        match matchCloseTag cs with
+        | some after => some ("</" ++ String.ofList (cs.take (cs.length - after.length)), after)
+        | none => none
+      | cs =>
+        match matchOpenTag cs with
+        | some after => some ("<" ++ String.ofList (cs.take (cs.length - after.length)), after)
+        | none => none
 
 def leftFlanking (before after : Option Char) : Bool :=
   !isWsOrNone after && (!isPunctChar after || isWsOrNone before || isPunctChar before)
